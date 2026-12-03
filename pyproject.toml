@@ -21,11 +21,14 @@ explain = ["shap>=0.48,<0.51", "matplotlib>=3.9,<4", "scipy>=1.13,<2"]
 counterfactual = ["dice-ml>=0.12,<0.13", "creditaudit-ai[explain]"]
 audit = ["fairlearn>=0.12,<0.14", "creditaudit-ai[explain]"]
 
+agent = ["langgraph==1.2.25", "langgraph-checkpoint-sqlite==3.1.3", "pydantic==2.14.4", "creditaudit-ai[counterfactual,audit]"]
+
 [project.scripts]
 creditaudit-train = "creditaudit.train:main"
 creditaudit-explain = "creditaudit.explain:main"
 creditaudit-counterfactual = "creditaudit.counterfactual:main"
 creditaudit-audit = "creditaudit.audit:main"
+creditaudit-agent = "creditaudit.agents.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/creditaudit"]

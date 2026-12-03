@@ -95,6 +95,33 @@ warnings, evidence statuses and integrity hashes. An internal PASS is not legal 
 no human sign-off is fabricated. See [Phase 4 methodology](docs/PHASE_04_FAIRNESS_REGULATORY.md)
 and [official source register](docs/REGULATORY_SOURCES.md).
 
+## Phase 5: offline LangGraph orchestration
+
+Coordinate the existing validated modules with conditional routing, independent
+verification, bounded rechecks and durable human-review pause/resume:
+
+```bash
+export UV_CACHE_DIR=/tmp/creditaudit-uv-cache
+export MPLCONFIGDIR=/tmp/creditaudit-matplotlib
+uv sync --locked --extra dev --extra agent
+uv run --offline --extra agent creditaudit-agent run --thread-id bad-demo --run-id bad-demo --row-id 289 --trust-model
+uv run --offline --extra agent creditaudit-agent inspect --thread-id bad-demo
+uv run --offline --extra agent creditaudit-agent run --thread-id good-demo --run-id good-demo --row-id 30 --trust-model
+# Only after a person supplies a deliberate review response:
+uv run --offline --extra agent creditaudit-agent resume --thread-id bad-demo --review-json /path/to/actual-review.json --trust-model
+uv run --offline --extra dev --extra agent pytest -q
+uv run --offline --extra dev --extra agent ruff check .
+uv lock --check --offline
+uv pip check
+```
+
+Use unused run/thread IDs. Outputs and SQLite checkpoints stay under `artifacts/agentic/`.
+Initial runs remain **PENDING**; no reviewer action is generated automatically.
+Acknowledge/escalate actions concern academic findings only. Earlier regulatory findings,
+including `AUD-006`, remain unchanged; a new review event is recorded separately.
+No LLM, network access or paid credentials are needed during execution.
+See [Phase 5 architecture, review JSON schema, module contracts and limitations](docs/PHASE_05_AGENTIC_WORKFLOW.md).
+
 ## Repo layout
 
 ```
@@ -108,6 +135,7 @@ src/creditaudit/audit_policy.py # typed research thresholds and bootstrap config
 src/creditaudit/fairness.py # Fairlearn metrics, uncertainty and aggregate suppression
 src/creditaudit/regulatory.py # versioned, noncertifying evidence checklist
 src/creditaudit/audit.py # read-only audit CLI and deterministic reports
+src/creditaudit/agents/   # typed LangGraph workflow, evidence adapters, checkpoint/review CLI
 scripts/download_data.py  # original UCI data downloader
 tests/                    # synthetic test fixtures, not real benchmark data
 AGENTS.md                 # Codex coding/safety instructions
@@ -117,7 +145,7 @@ AGENTS.md                 # Codex coding/safety instructions
 Phase 2 (implemented): SHAP (global + local explanations, assertions)  
 Phase 3 (implemented): DiCE counterfactuals (constraints and independent validation)  
 Phase 4 (implemented): Fairlearn + regulatory evidence checks and provenance  
-Phase 5: LangGraph stateful agents (dossier, scoring, explanation, counterfactual, fairness, regulatory)  
+Phase 5 (implemented): offline LangGraph stateful agents (dossier, scoring, explanation, counterfactual, fairness, regulatory)  
 Phase 6: FastAPI + Streamlit UI + report exports  
 Phase 7: experimental comparisons, docs, Docker
 
