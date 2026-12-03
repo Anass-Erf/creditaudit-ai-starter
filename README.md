@@ -50,6 +50,29 @@ and full pipeline probability within absolute tolerance `1e-6`. All 18 original
 scoring features are retained in grouped summaries; excluded sensitive attributes
 are not explanation inputs. See [Phase 2 method, schema and limitations](docs/PHASE_02_EXPLAINABILITY.md).
 
+## Phase 3: constrained counterfactual audits
+
+Generate bounded raw-feature alternatives with DiCE's random method and independently
+validate them against the unchanged baseline:
+
+```bash
+export UV_CACHE_DIR=/tmp/creditaudit-uv-cache
+export MPLCONFIGDIR=/tmp/creditaudit-matplotlib
+uv sync --locked --extra dev --extra explain --extra counterfactual
+uv lock --check --offline
+uv run --extra counterfactual creditaudit-counterfactual --trust-model --max-cases 10 --total-cfs 3 --seed 42
+uv run --extra dev --extra explain --extra counterfactual pytest -q
+uv run --extra dev --extra explain --extra counterfactual ruff check .
+```
+
+Only `credit_amount` (non-increasing positive integer) and `duration` (observed training
+terms) may change; all other scoring features stay frozen. Training-only data defines
+the domains. Cases are selected by predicted bad credit, never by holdout labels.
+Outputs are `artifacts/counterfactual/report.json` and `summary.csv`, with validated
+prediction flips, explicit rejection reasons, no-solution/error statuses, measurements
+and artifact hashes. A valid model flip does not establish actionability or approval.
+See [Phase 3 policy, method and report schema](docs/PHASE_03_COUNTERFACTUALS.md).
+
 ## Repo layout
 
 ```
@@ -57,6 +80,8 @@ src/creditaudit/data.py   # UCI schema, target mapping, scoring features
 src/creditaudit/model.py  # sklearn baseline pipeline and evaluation
 src/creditaudit/train.py  # training CLI and artifact output
 src/creditaudit/explain.py # validated SHAP CLI, reports and headless plots
+src/creditaudit/constraints.py # versioned training-derived counterfactual policy
+src/creditaudit/counterfactual.py # DiCE CLI, independent validation and audit reports
 scripts/download_data.py  # original UCI data downloader
 tests/                    # synthetic test fixtures, not real benchmark data
 AGENTS.md                 # Codex coding/safety instructions
@@ -64,7 +89,7 @@ AGENTS.md                 # Codex coding/safety instructions
 
 ## Roadmap
 Phase 2 (implemented): SHAP (global + local explanations, assertions)  
-Phase 3: DiCE counterfactuals (immutable/mutable feature constraints)  
+Phase 3 (implemented): DiCE counterfactuals (constraints and independent validation)  
 Phase 4: Fairlearn + regulatory-audit rules with evidence and provenance  
 Phase 5: LangGraph stateful agents (dossier, scoring, explanation, counterfactual, fairness, regulatory)  
 Phase 6: FastAPI + Streamlit UI + report exports  
