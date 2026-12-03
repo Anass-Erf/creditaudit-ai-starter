@@ -122,6 +122,39 @@ including `AUD-006`, remain unchanged; a new review event is recorded separately
 No LLM, network access or paid credentials are needed during execution.
 See [Phase 5 architecture, review JSON schema, module contracts and limitations](docs/PHASE_05_AGENTIC_WORKFLOW.md).
 
+## Phase 6: local FastAPI + Streamlit application
+
+The API owns authentication, run ownership, graph execution and review/resume. Streamlit
+uses a typed HTTP client and displays the existing evidence; it never loads the model.
+
+```bash
+export UV_CACHE_DIR=/tmp/creditaudit-uv-cache
+export MPLCONFIGDIR=/tmp/creditaudit-matplotlib
+uv sync --locked --extra dev --extra application
+# Provision private credentials first, as documented below. There are no default tokens.
+source .env.api
+uv run --offline --extra application creditaudit-api
+# Separate terminal, using only the intended operator's UI credential:
+source .env.viewer
+uv run --offline --extra application streamlit run src/creditaudit/ui/app.py
+```
+
+Both servers bind to localhost. Open `http://127.0.0.1:8501`, choose public held-out row
+289 or 30, inspect the evidence, and download sanitized research JSON. A configured local
+reviewer can open the run ID and explicitly acknowledge or escalate academic findings.
+Static demo credentials are **not verified enterprise identity**. Existing Phase 5
+checkpoints and scientific artifacts are preserved; new state uses `artifacts/application`.
+
+See [Phase 6 setup, credential provisioning, API contract and limitations](docs/PHASE_06_APPLICATION.md).
+
+```bash
+uv run --locked --offline --extra dev --extra application pytest -q
+uv run --locked --offline --extra dev --extra application ruff check .
+uv lock --check --offline
+uv pip check
+uv run --locked --offline --extra application python scripts/verify_application.py
+```
+
 ## Repo layout
 
 ```
@@ -146,7 +179,7 @@ Phase 2 (implemented): SHAP (global + local explanations, assertions)
 Phase 3 (implemented): DiCE counterfactuals (constraints and independent validation)  
 Phase 4 (implemented): Fairlearn + regulatory evidence checks and provenance  
 Phase 5 (implemented): offline LangGraph stateful agents (dossier, scoring, explanation, counterfactual, fairness, regulatory)  
-Phase 6: FastAPI + Streamlit UI + report exports  
+Phase 6 (implemented): local FastAPI + Streamlit research dashboard and sanitized JSON reports  
 Phase 7: experimental comparisons, docs, Docker
 
 ## Limitations

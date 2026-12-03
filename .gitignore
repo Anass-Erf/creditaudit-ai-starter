@@ -14,3 +14,8 @@ data/raw/*
 artifacts/*
 !artifacts/.gitkeep
 .DS_Store
+!.env.example
+.streamlit/secrets.toml
+*.sqlite
+*.sqlite-*
+*.log
