@@ -17,9 +17,11 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "ruff>=0.7"]
+explain = ["shap>=0.48,<0.51", "matplotlib>=3.9,<4", "scipy>=1.13,<2"]
 
 [project.scripts]
 creditaudit-train = "creditaudit.train:main"
+creditaudit-explain = "creditaudit.explain:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/creditaudit"]

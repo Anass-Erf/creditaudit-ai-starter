@@ -26,19 +26,44 @@ The download script uses the publicly hosted file from UCI. If unavailable, use 
 
 Metrics: `artifacts/metrics.json` and provenance: `artifacts/metadata.json`. Read them only after an actual training run; there are no precomputed results in this archive.
 
+## Phase 2: SHAP explanations
+
+Explain the existing trusted baseline without retraining or changing its metrics:
+
+```bash
+export UV_CACHE_DIR=/tmp/creditaudit-uv-cache
+export MPLCONFIGDIR=/tmp/creditaudit-matplotlib
+uv sync --locked --extra dev --extra explain
+uv run --extra explain creditaudit-explain --trust-model
+uv run --extra dev --extra explain pytest -q
+uv run --extra dev --extra explain ruff check .
+```
+
+Only use `--trust-model` for a trusted local artifact: joblib/pickle can execute code.
+The CLI uses 100 seeded training background rows and validates explanations on 200
+holdout rows, marking the first 20 for local review. Outputs in `artifacts/explain/`
+are `report.json`, `local_waterfall.png`, and `global_importance.png`.
+
+Contributions explain **class-1 bad-credit log-odds**, not probability percentage
+points or causal effects. Each explanation must reconstruct the classifier logit
+and full pipeline probability within absolute tolerance `1e-6`. All 18 original
+scoring features are retained in grouped summaries; excluded sensitive attributes
+are not explanation inputs. See [Phase 2 method, schema and limitations](docs/PHASE_02_EXPLAINABILITY.md).
+
 ## Repo layout
 
 ```
 src/creditaudit/data.py   # UCI schema, target mapping, scoring features
 src/creditaudit/model.py  # sklearn baseline pipeline and evaluation
 src/creditaudit/train.py  # training CLI and artifact output
+src/creditaudit/explain.py # validated SHAP CLI, reports and headless plots
 scripts/download_data.py  # original UCI data downloader
 tests/                    # synthetic test fixtures, not real benchmark data
 AGENTS.md                 # Codex coding/safety instructions
 ```
 
 ## Roadmap
-Phase 2: SHAP (global + local explanations, assertions)  
+Phase 2 (implemented): SHAP (global + local explanations, assertions)  
 Phase 3: DiCE counterfactuals (immutable/mutable feature constraints)  
 Phase 4: Fairlearn + regulatory-audit rules with evidence and provenance  
 Phase 5: LangGraph stateful agents (dossier, scoring, explanation, counterfactual, fairness, regulatory)  
