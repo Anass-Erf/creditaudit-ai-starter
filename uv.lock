@@ -146,6 +146,12 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+audit = [
+    { name = "fairlearn" },
+    { name = "matplotlib" },
+    { name = "scipy" },
+    { name = "shap" },
+]
 counterfactual = [
     { name = "dice-ml" },
     { name = "matplotlib" },
@@ -164,8 +170,10 @@ explain = [
 
 [package.metadata]
 requires-dist = [
+    { name = "creditaudit-ai", extras = ["explain"], marker = "extra == 'audit'" },
     { name = "creditaudit-ai", extras = ["explain"], marker = "extra == 'counterfactual'" },
     { name = "dice-ml", marker = "extra == 'counterfactual'", specifier = ">=0.12,<0.13" },
+    { name = "fairlearn", marker = "extra == 'audit'", specifier = ">=0.12,<0.14" },
     { name = "joblib", specifier = ">=1.3,<2" },
     { name = "matplotlib", marker = "extra == 'explain'", specifier = ">=3.9,<4" },
     { name = "numpy", specifier = ">=1.26,<3" },
@@ -176,7 +184,7 @@ requires-dist = [
     { name = "scipy", marker = "extra == 'explain'", specifier = ">=1.13,<2" },
     { name = "shap", marker = "extra == 'explain'", specifier = ">=0.48,<0.51" },
 ]
-provides-extras = ["dev", "explain", "counterfactual"]
+provides-extras = ["dev", "explain", "counterfactual", "audit"]
 
 [[package]]
 name = "cycler"
@@ -204,6 +212,21 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/72/84/05049e71e51caf266c89f6eec4c93c90e0c086d3b75c30c7ffa4d4dd40dc/dice_ml-0.12.tar.gz", hash = "sha256:3e40771ef82ad1084ffe1dd098b801f9cd9d7cdf40efba1b85e38a615ae5a75b", size = 15024998, upload-time = "2025-07-13T17:35:33.481Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/9a/a2/63c11da0358ac2e931b0ab2e2cf203d9a234beeb201d62708733f7f7eea7/dice_ml-0.12-py3-none-any.whl", hash = "sha256:77d8195a40e36ff82ffa4c7fc4d19f364f099497b1be46b2123c7396a2e4bbae", size = 2528224, upload-time = "2025-07-13T17:35:31.115Z" },
+]
+
+[[package]]
+name = "fairlearn"
+version = "0.12.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+    { name = "pandas" },
+    { name = "scikit-learn" },
+    { name = "scipy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e9/b3/22fc076d5123aaf7774193ec65fb6e968709bc1e30d572244aa55b915274/fairlearn-0.12.0.tar.gz", hash = "sha256:bd3d79a3c0e4b35a9732278e20b6be80cbd6c47cf560326ffe9aaf0b8077e76f", size = 173495, upload-time = "2024-12-11T11:29:35.947Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/32/83/c2991646a3a24532567e24c2f4e7ae3ddac0d8d322f4f9b84c6c26a15890/fairlearn-0.12.0-py3-none-any.whl", hash = "sha256:bcebeec54a7c35bc2ff0ce6e5cb123b959ad46ff8f9032d9cea9906f604dfaf4", size = 240017, upload-time = "2024-12-11T11:29:34.541Z" },
 ]
 
 [[package]]

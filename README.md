@@ -73,6 +73,28 @@ prediction flips, explicit rejection reasons, no-solution/error statuses, measur
 and artifact hashes. A valid model flip does not establish actionability or approval.
 See [Phase 3 policy, method and report schema](docs/PHASE_03_COUNTERFACTUALS.md).
 
+## Phase 4: fairness and regulatory evidence audit
+
+Evaluate the unchanged holdout with Fairlearn and deterministic evidence checks:
+
+```bash
+export UV_CACHE_DIR=/tmp/creditaudit-uv-cache
+export MPLCONFIGDIR=/tmp/creditaudit-matplotlib
+uv sync --locked --extra dev --extra explain --extra counterfactual --extra audit
+uv lock --check --offline
+uv run --extra audit creditaudit-audit --trust-model
+uv run --extra dev --extra explain --extra counterfactual --extra audit pytest -q
+uv run --extra dev --extra explain --extra counterfactual --extra audit ruff check .
+```
+
+Audit-only age and historical sex-as-coded attributes stay separate from scoring.
+Outputs under `artifacts/audit/` include internal `fairness.json`, shareable
+`fairness_public.json` with small-cell suppression, `regulatory.json`, and `summary.json`.
+Reports contain aggregate metrics, denominators, seeded bootstrap intervals, support
+warnings, evidence statuses and integrity hashes. An internal PASS is not legal compliance;
+no human sign-off is fabricated. See [Phase 4 methodology](docs/PHASE_04_FAIRNESS_REGULATORY.md)
+and [official source register](docs/REGULATORY_SOURCES.md).
+
 ## Repo layout
 
 ```
@@ -82,6 +104,10 @@ src/creditaudit/train.py  # training CLI and artifact output
 src/creditaudit/explain.py # validated SHAP CLI, reports and headless plots
 src/creditaudit/constraints.py # versioned training-derived counterfactual policy
 src/creditaudit/counterfactual.py # DiCE CLI, independent validation and audit reports
+src/creditaudit/audit_policy.py # typed research thresholds and bootstrap configuration
+src/creditaudit/fairness.py # Fairlearn metrics, uncertainty and aggregate suppression
+src/creditaudit/regulatory.py # versioned, noncertifying evidence checklist
+src/creditaudit/audit.py # read-only audit CLI and deterministic reports
 scripts/download_data.py  # original UCI data downloader
 tests/                    # synthetic test fixtures, not real benchmark data
 AGENTS.md                 # Codex coding/safety instructions
@@ -90,7 +116,7 @@ AGENTS.md                 # Codex coding/safety instructions
 ## Roadmap
 Phase 2 (implemented): SHAP (global + local explanations, assertions)  
 Phase 3 (implemented): DiCE counterfactuals (constraints and independent validation)  
-Phase 4: Fairlearn + regulatory-audit rules with evidence and provenance  
+Phase 4 (implemented): Fairlearn + regulatory evidence checks and provenance  
 Phase 5: LangGraph stateful agents (dossier, scoring, explanation, counterfactual, fairness, regulatory)  
 Phase 6: FastAPI + Streamlit UI + report exports  
 Phase 7: experimental comparisons, docs, Docker
