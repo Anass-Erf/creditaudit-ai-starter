@@ -26,7 +26,14 @@ class Credentials:
         entries = []
         subjects = set()
         for token, raw in mapping.items():
-            if not isinstance(token, str) or not 32 <= len(token) <= 256 or not token.isascii():
+            if (
+                not isinstance(token, str)
+                or not 32 <= len(token) <= 256
+                or not token.isascii()
+                or not token.isprintable()
+                or any(c.isspace() for c in token)
+                or len(set(token)) < 16
+            ):
                 raise ValueError(
                     "Tokens must be independently generated ASCII secrets (32–256 chars)"
                 )

@@ -27,9 +27,13 @@ def validate(model, value):
 class APIClient:
     def __init__(self, base_url: str, token: str):
         parsed = urlparse(base_url)
+        internal = (
+            os.environ.get("CREDITAUDIT_CONTAINER_MODE") == "1"
+            and base_url == "http://api:8000"
+        )
         if (
             parsed.scheme != "http"
-            or parsed.hostname not in ("127.0.0.1", "localhost")
+            or (parsed.hostname not in ("127.0.0.1", "localhost") and not internal)
             or parsed.username
             or parsed.password
             or parsed.path not in ("", "/")

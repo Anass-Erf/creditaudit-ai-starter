@@ -19,3 +19,5 @@ artifacts/*
 *.sqlite
 *.sqlite-*
 *.log
+
+.local/

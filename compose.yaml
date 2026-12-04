@@ -1,0 +1,53 @@
+x-runtime: &runtime
+  image: creditaudit-local:phase7
+  build: .
+  user: "10001:10001"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: ["/tmp:rw,nosuid,nodev,mode=1777"]
+  networks: [research]
+services:
+  api:
+    <<: *runtime
+    environment:
+      CREDITAUDIT_CONTAINER_MODE: "1"
+      CREDITAUDIT_TRUST_MODEL: ${CREDITAUDIT_TRUST_MODEL:?Explicit trust required}
+      CREDITAUDIT_TOKENS: ${CREDITAUDIT_TOKENS:?Provision viewer and reviewer tokens}
+      CREDITAUDIT_DATA: /data/german.data
+      CREDITAUDIT_ARTIFACTS: /evidence
+      CREDITAUDIT_STORE: /state
+      LANGGRAPH_STRICT_MSGPACK: "true"
+    volumes:
+      - ./.local/runtime/artifacts:/evidence:ro
+      - ./.local/runtime/data:/data:ro
+      - checkpoints:/state
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 12
+      start_period: 30s
+  ui:
+    <<: *runtime
+    networks: [research, browser]
+    command: [streamlit, run, src/creditaudit/ui/app.py, --server.address=0.0.0.0, --server.port=8501]
+    environment:
+      CREDITAUDIT_CONTAINER_MODE: "1"
+      CREDITAUDIT_API_URL: http://api:8000
+      CREDITAUDIT_UI_TOKEN: ${CREDITAUDIT_UI_TOKEN:?Provision the UI operator token}
+    ports: ["127.0.0.1:8501:8501"]
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 12
+networks:
+  research:
+    internal: true
+  browser: {}
+volumes:
+  checkpoints:

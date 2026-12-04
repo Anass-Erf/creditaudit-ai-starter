@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.checkpoint.sqlite import SqliteSaver
 
 from creditaudit.agents.graph import build_graph, inspect, resume, start
@@ -124,7 +125,8 @@ class GraphService:
     def graph(self):
         with self.connection() as conn:
             tools = self.factory()
-            yield build_graph(tools, SqliteSaver(conn)), tools
+            serde = JsonPlusSerializer(allowed_msgpack_modules=None, pickle_fallback=False)
+            yield build_graph(tools, SqliteSaver(conn, serde=serde)), tools
 
     def lookup(self, run_id: str, principal: Principal) -> dict:
         if not re.fullmatch(r"[a-f0-9]{32}", run_id):

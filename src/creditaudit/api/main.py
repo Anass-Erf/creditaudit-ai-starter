@@ -86,7 +86,10 @@ def create_app(service=None, credentials=None) -> FastAPI:
     )
     app.state.service, app.state.credentials = service, credentials
     app.add_middleware(RequestBoundary)
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+    hosts = ["127.0.0.1", "localhost"]
+    if os.environ.get("CREDITAUDIT_CONTAINER_MODE") == "1":
+        hosts.append("api")
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
 
     @app.exception_handler(ServiceError)
     async def domain_error(request, exc):
